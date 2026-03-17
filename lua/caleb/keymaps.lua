@@ -18,6 +18,9 @@ map("n", "<C-Right>", ":vertical resize +2<CR>", { desc = "Resize window right" 
 -- Navigate buffers
 map("n", "<S-l>", ":bnext<CR>", { desc = "Next buffer" })
 map("n", "<S-h>", ":bprevious<CR>", { desc = "Previous buffer" })
+map("n", "<leader>bp", ":BufferLineTogglePin<CR>", { desc = "Toggle pin buffer" })
+map("n", "<leader>bP", ":BufferLineGroupClose ungrouped<CR>", { desc = "Close unpinned buffers" })
+map("n", "<leader>bo", ":BufferLineCloseOthers<CR>", { desc = "Close other buffers" })
 
 -- Stay in indent mode
 map("v", "<", "<gv", { desc = "Indent left" })
@@ -42,15 +45,17 @@ map("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Show diagnostics" })
 
 -- LSP keymaps (handled by lspconfig, but can add custom here)
 local function organize_imports()
-  local params = vim.lsp.util.make_range_params()
-  params.context = { only = { "source.organizeImports" } }
-  local result = vim.lsp.buf_request_sync(0, "textDocument/codeAction", params, 1000)
-  if result and result[1] then
-    local edits = result[1].result
-    if edits and #edits > 0 then
-      vim.lsp.util.apply_text_edits(edits, 0, "utf-16")
-    end
-  end
+  vim.lsp.buf.code_action({
+    context = { only = { "source.organizeImports" } },
+    apply = true,
+  })
+end
+
+local function remove_unused()
+  vim.lsp.buf.code_action({
+    context = { only = { "source.removeUnused.ts", "source.removeUnused.tsx" } },
+    apply = true,
+  })
 end
 
 local lsp_keymaps = function(bufnr)
@@ -66,6 +71,7 @@ local lsp_keymaps = function(bufnr)
   bufmap("n", "<leader>rn", vim.lsp.buf.rename)
   bufmap("n", "<leader>ca", vim.lsp.buf.code_action)
   bufmap("n", "<leader>co", organize_imports, { desc = "Organize imports" })
+  bufmap("n", "<leader>cu", remove_unused, { desc = "Remove unused imports" })
 end
 
 -- Auto-setup lsp keymaps when LSP attaches

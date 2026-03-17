@@ -35,7 +35,7 @@ require("nvim-tree").setup({
   },
   git = {
     enable = true,
-    ignore = true,
+    ignore = false,
     timeout = 400,
   },
   view = {
@@ -97,6 +97,10 @@ require("nvim-tree").setup({
       },
     },
   },
+  on_attach = function(bufnr)
+    local api = require("nvim-tree.api")
+    api.config.mappings.default_on_attach(bufnr)
+  end,
 })
 
 require("lualine").setup({
@@ -105,6 +109,45 @@ require("lualine").setup({
     component_separators = "|",
     section_separators = "",
     globalstatus = true,
+  },
+})
+
+-- Bufferline
+require("bufferline").setup({
+  options = {
+    numbers = "none",
+    close_command = "bd",
+    right_mouse_command = "bd",
+    diagnostics = "nvim_lsp",
+    always_show_bufferline = false,
+    diagnostics_indicator = function(_, _, diag)
+      local icons = {
+        error = "󰈙",
+        warn = "󰀦",
+        info = "󰋽",
+        hint = "󰠴",
+      }
+      local ret = (diag.error and icons.error .. diag.error .. " ") or (diag.warning and icons.warn .. diag.warning .. " ") or ""
+      return vim.trim(ret)
+    end,
+    offsets = {
+      {
+        filetype = "NvimTree",
+        text = "NvimTree",
+        highlight = "Directory",
+        text_align = "left",
+      },
+    },
+    separator_style = "thin",
+    indicator = {
+      style = "icon",
+      icon = "▎",
+    },
+    buffer_close_icon = "󰅖",
+    modified_icon = "●",
+    close_icon = "󰅖",
+    left_trunc_marker = "󰜌",
+    right_trunc_marker = "󰜌",
   },
 })
 

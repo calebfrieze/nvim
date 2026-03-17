@@ -39,6 +39,11 @@ require("lazy").setup({
   "nvim-tree/nvim-tree.lua",
   "nvim-tree/nvim-web-devicons",
   {
+    "akinsho/bufferline.nvim",
+    version = "*",
+    dependencies = "nvim-web-devicons",
+  },
+  {
     "nvim-telescope/telescope.nvim",
     dependencies = "nvim-lua/plenary.nvim",
   },
