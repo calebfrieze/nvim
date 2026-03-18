@@ -43,6 +43,53 @@ map("n", "<leader>q", ":q<CR>", { desc = "Quit" })
 map("n", "<leader>x", ":bd<CR>", { desc = "Close buffer" })
 map("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Show diagnostics" })
 
+-- Git blame
+map("n", "<leader>gb", function()
+  local line = vim.fn.line(".")
+  local col = vim.fn.col(".")
+  local file = vim.fn.expand("%:p")
+  if file == "" then return end
+  local blame = vim.fn.system(string.format("git blame -L %d,%d %s 2>/dev/null", line, line, vim.fn.shellescape(file)))
+  if vim.v.shell_error ~= 0 or blame == "" then
+    vim.notify("Not a git file or no blame", vim.log.levels.INFO)
+    return
+  end
+  local hash = vim.trim(string.match(blame, "^%x+") or "")
+  local author = vim.trim(string.match(blame, "%(%s*([^)]+)") or "")
+  local date = vim.trim(string.match(blame, "%d%d%d%d%-%d%d%-%d%d%s+%d%d:%d%d:%d%d") or "")
+  local summary = string.match(blame, "%) (.+)") or ""
+  summary = summary:gsub("\n", " ")
+  local lines = {
+    "Hash: " .. string.format("%.7s", hash),
+    "Author: " .. author,
+    "Date: " .. date,
+    "Summary: " .. summary,
+  }
+  local width = math.max(60, vim.fn.strdisplaywidth(table.concat(lines, "\n")))
+  local height = #lines
+  local win_opts = {
+    relative = "cursor",
+    width = width,
+    height = height,
+    row = 1,
+    col = 0,
+    border = "rounded",
+    style = "minimal",
+  }
+  local buf = vim.api.nvim_create_buf(false, true)
+  vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+  local win_id = vim.api.nvim_open_win(buf, false, win_opts)
+  local orig_line = line
+  vim.api.nvim_create_autocmd("CursorMoved", {
+    callback = function()
+      if vim.fn.line(".") ~= orig_line then
+        pcall(vim.api.nvim_win_close, win_id, true)
+      end
+    end,
+    once = true,
+  })
+end, { desc = "Show git blame for current line" })
+
 -- LSP keymaps (handled by lspconfig, but can add custom here)
 local function organize_imports()
   vim.lsp.buf.code_action({
