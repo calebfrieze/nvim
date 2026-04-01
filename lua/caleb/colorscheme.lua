@@ -2,8 +2,8 @@
 -- Direct highlight definitions
 
 local colors = {
-  bg_dark = "#242526",
-  bg = "#292A2B",
+  bg_dark = "#0F1115",
+  bg = "#14161A",
   fg = "#E6E6E6",
   fg_dark = "#757575",
   purple = "#B084EB",
