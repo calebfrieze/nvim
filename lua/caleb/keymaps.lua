@@ -43,6 +43,9 @@ map("n", "<leader>q", ":q<CR>", { desc = "Quit" })
 map("n", "<leader>x", ":bd<CR>", { desc = "Close buffer" })
 map("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Show diagnostics" })
 
+-- LazyGit
+map("n", "<leader>gg", ":LazyGit<CR>", { desc = "Open LazyGit" })
+
 -- Git blame
 map("n", "<leader>gb", function()
   local line = vim.fn.line(".")

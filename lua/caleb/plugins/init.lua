@@ -52,6 +52,13 @@ require("lazy").setup({
     event = "VeryLazy",
   },
 
+  -- Git
+  {
+    "kdheepak/lazygit.nvim",
+    cmd = { "LazyGit", "LazyGitConfig", "LazyGitCurrentFile", "LazyGitFilter", "LazyGitFilterCurrentFile" },
+    dependencies = "nvim-lua/plenary.nvim",
+  },
+
   -- Utilities
   "windwp/nvim-autopairs",
   "echasnovski/mini.comment",
