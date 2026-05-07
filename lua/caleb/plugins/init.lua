@@ -1,5 +1,5 @@
 -- lazy.nvim setup and plugin specifications
-require("lazy").setup({
+local plugins = {
   -- Package manager
   {
     "folke/lazy.nvim",
@@ -70,4 +70,15 @@ require("lazy").setup({
       suppressed_dirs = { "~/", "~/Downloads" },
     },
   },
-})
+}
+
+-- On Linux + omarchy, append the current theme's colorscheme plugin so
+-- lazy.nvim installs it. No-op on macOS or anywhere omarchy isn't present.
+local ok, omarchy = pcall(require, "caleb.omarchy")
+if ok and omarchy.is_available() then
+  for _, p in ipairs(omarchy.plugin_specs()) do
+    table.insert(plugins, p)
+  end
+end
+
+require("lazy").setup(plugins)

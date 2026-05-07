@@ -1,5 +1,12 @@
--- Colorscheme: Panda Syntax
--- Direct highlight definitions
+-- Colorscheme.
+-- On Linux + omarchy: defer to whichever theme omarchy currently has set.
+-- Anywhere else (macOS): fall through to the inline Panda Syntax highlights.
+
+local ok, omarchy = pcall(require, "caleb.omarchy")
+if ok and omarchy.is_available() then
+  omarchy.setup_command()
+  if omarchy.apply() then return end
+end
 
 local colors = {
   bg_dark = "#0F1115",
