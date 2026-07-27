@@ -77,8 +77,17 @@ vim.lsp.config("oxlint", {
   capabilities = capabilities,
 })
 
+vim.lsp.config("rust_analyzer", {
+  cmd = { "rust-analyzer" },
+  filetypes = { "rust" },
+  root_markers = { "Cargo.toml", "rust-project.json", ".git" },
+  on_attach = on_attach,
+  capabilities = capabilities,
+})
+
 vim.lsp.enable("ts_ls")
 vim.lsp.enable("jsonls")
 vim.lsp.enable("html")
 vim.lsp.enable("cssls")
 vim.lsp.enable("oxlint")
+vim.lsp.enable("rust_analyzer")

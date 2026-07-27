@@ -22,9 +22,30 @@ map("n", "<leader>bp", ":BufferLineTogglePin<CR>", { desc = "Toggle pin buffer" 
 map("n", "<leader>bP", ":BufferLineGroupClose ungrouped<CR>", { desc = "Close unpinned buffers" })
 map("n", "<leader>bo", ":BufferLineCloseOthers<CR>", { desc = "Close other buffers" })
 
+local function delete_current_buffer()
+  local current = vim.api.nvim_get_current_buf()
+  local buffers = vim.fn.getbufinfo({ buflisted = 1 })
+
+  if #buffers > 1 then
+    for index, buffer in ipairs(buffers) do
+      if buffer.bufnr == current then
+        local next_buffer = buffers[index % #buffers + 1]
+        vim.api.nvim_set_current_buf(next_buffer.bufnr)
+        break
+      end
+    end
+  end
+
+  vim.cmd.bdelete(current)
+end
+
+map("n", "<leader>bd", delete_current_buffer, { desc = "Delete current buffer" })
+
 -- Stay in indent mode
 map("v", "<", "<gv", { desc = "Indent left" })
 map("v", ">", ">gv", { desc = "Indent right" })
+map("v", "<Tab>", ">gv", { desc = "Indent right" })
+map("v", "<S-Tab>", "<gv", { desc = "Indent left" })
 
 -- Move text up/down
 map("v", "<A-j>", ":m '>+1<CR>gv=gv", { desc = "Move text down" })
