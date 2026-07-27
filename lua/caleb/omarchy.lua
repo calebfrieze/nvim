@@ -18,7 +18,10 @@ local function read_spec()
   return spec
 end
 
-function M.colorscheme_name()
+-- The LazyVim entry's `opts.colorscheme` is either a string (theme references
+-- a colorscheme plugin) or a function (newer themes like waveform-dark
+-- inline all their highlights). Returns whichever it is, or nil.
+local function colorscheme_value()
   local spec = read_spec()
   if not spec then return nil end
   for _, entry in ipairs(spec) do
@@ -29,6 +32,13 @@ function M.colorscheme_name()
       return entry.opts.colorscheme
     end
   end
+  return nil
+end
+
+function M.colorscheme_name()
+  local cs = colorscheme_value()
+  if type(cs) == "string" then return cs end
+  if type(cs) == "function" then return "<inline>" end
   return nil
 end
 
@@ -62,9 +72,15 @@ function M.plugin_specs()
 end
 
 function M.apply()
-  local name = M.colorscheme_name()
-  if not name then return false end
-  return pcall(vim.cmd.colorscheme, name)
+  local cs = colorscheme_value()
+  if type(cs) == "string" then
+    return pcall(vim.cmd.colorscheme, cs)
+  elseif type(cs) == "function" then
+    -- Newer themes (e.g. waveform-dark) inline all highlight setup in a
+    -- function. The function is expected to set vim.g.colors_name itself.
+    return pcall(cs)
+  end
+  return false
 end
 
 -- Re-read the theme file and re-apply. Useful after `omarchy-theme-set X`
