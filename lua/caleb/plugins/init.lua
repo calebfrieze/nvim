@@ -34,6 +34,13 @@ local plugins = {
   },
   "nvim-treesitter/nvim-treesitter-textobjects",
 
+  -- Colorscheme
+  {
+    "folke/tokyonight.nvim",
+    lazy = false,
+    priority = 1000,
+  },
+
   -- UI
   "nvim-lualine/lualine.nvim",
   "nvim-tree/nvim-tree.lua",

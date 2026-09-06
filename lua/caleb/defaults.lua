@@ -23,6 +23,13 @@ opt.wrap = false
 opt.scrolloff = 8
 opt.sidescrolloff = 8
 
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "markdown",
+  callback = function()
+    vim.opt_local.wrap = true
+  end,
+})
+
 -- Clipboard
 opt.clipboard = "unnamedplus"
 
