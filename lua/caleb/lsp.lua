@@ -1,4 +1,5 @@
 -- LSP configuration
+require("mason").setup()
 require("lspconfig")
 
 -- Diagnostic configuration
@@ -85,9 +86,26 @@ vim.lsp.config("rust_analyzer", {
   capabilities = capabilities,
 })
 
+vim.lsp.config("clangd", {
+  cmd = { "clangd" },
+  filetypes = { "c", "cpp", "objc", "objcpp", "cuda" },
+  root_markers = {
+    ".clangd",
+    ".clang-tidy",
+    ".clang-format",
+    "compile_commands.json",
+    "compile_flags.txt",
+    "configure.ac",
+    ".git",
+  },
+  on_attach = on_attach,
+  capabilities = capabilities,
+})
+
 vim.lsp.enable("ts_ls")
 vim.lsp.enable("jsonls")
 vim.lsp.enable("html")
 vim.lsp.enable("cssls")
 vim.lsp.enable("oxlint")
 vim.lsp.enable("rust_analyzer")
+vim.lsp.enable("clangd")
